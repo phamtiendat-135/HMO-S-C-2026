@@ -456,8 +456,6 @@ function Logo({ light }) {
   return (
     <a href="#hero" onClick={(e) => { if (window.__goHome) { e.preventDefault(); window.__goHome(); } }} className="flex items-center gap-2 sm:gap-3 group min-w-0">
       <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-        <span className="h-7 sm:h-11 shrink-0 bg-white rounded-md sm:rounded-lg px-1 sm:px-1.5 py-0.5 flex items-center shadow-sm"><img src="assets/hus-70-logo.png" alt="VNU-HUS 70th anniversary logo" className="h-full w-auto" /></span>
-        <span className={`w-px h-5 sm:h-9 ${light ? 'bg-white/30' : 'bg-slate-300'}`} aria-hidden></span>
         <img src="assets/hmo-logo.png" alt="Faculty logo" className="h-7 sm:h-11 w-auto drop-shadow shrink-0" style={{ objectFit: "fill" }} />
       </div>
       <div className={`leading-tight min-w-0 max-w-[210px] sm:max-w-[300px] lg:max-w-[320px] ${light ? 'text-white' : 'text-navy'}`}>
@@ -579,24 +577,10 @@ function Hero({ theme, dateLabel, locationLabel, onCTA, bgImage }) {
 
       <div className="relative z-[3] max-w-7xl mx-auto px-5 md:px-8 pt-[140px] md:pt-[160px] pb-[150px] md:pb-[180px]">
         <div ref={ref} className="reveal max-w-xl md:max-w-[600px] lg:max-w-none">
-          <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-3.5 py-1.5 text-[11px] font-bold tracking-[.22em] text-sky uppercase mb-7 backdrop-blur">
-            <span className="w-1.5 h-1.5 rounded-full bg-coral" style={{ animation: 'pulseDot 1.6s ease-in-out infinite' }} />
-            STUDENT SCIENTIFIC CONFERENCE · {EVENT.year}
-          </div>
-
-          <h1 className="font-display font-black tracking-tight text-[32px] sm:text-[40px] md:text-[44px] lg:text-[clamp(38px,3.9vw,50px)] leading-[1.08] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,.45)]" style={{ textWrap: 'pretty' }}>
-            Interdisciplinary integration across<br />
-            <span className="block text-sky"><span className="lg:whitespace-nowrap">meteorology, hydrology and oceanography</span>{' '}
-              <span className="relative inline-block">
-                <span className="relative z-10" style={{ color: '#F07850' }}>for applied science and technology</span>
-                <span className="absolute left-0 right-0 bottom-1 h-3 bg-coral/70 -z-0 rounded-sm"></span>
-              </span>
-            </span>
+          <h1 className="font-display font-black tracking-tight text-[38px] sm:text-[48px] md:text-[56px] lg:text-[clamp(50px,5vw,68px)] leading-[1.05] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,.45)]" style={{ textWrap: 'balance' }}>
+            Student Scientific Conference{' '}
+            <span className="text-sky">{EVENT.year}</span>
           </h1>
-
-          <p className="mt-7 text-base md:text-lg text-white/85 max-w-2xl leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,.35)]">
-            Student scientific conference of the <strong className="text-white">Faculty of Meteorology, Hydrology and Oceanography</strong> — VNU University of Science, Hanoi.
-          </p>
 
           <div className="mt-10 grid sm:grid-cols-5 gap-4 max-w-3xl">
             <div className="sm:col-span-2 bg-navy/40 hover:bg-navy/55 transition rounded-2xl p-6 md:p-7 border border-white/15 backdrop-blur-md">
