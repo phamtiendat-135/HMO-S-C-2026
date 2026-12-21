@@ -8,7 +8,7 @@ function taoFormDangKy2027() {
   const form = FormApp.create('Đăng ký tham gia Hội nghị Khoa học Sinh viên năm 2027');
   form.setDescription(
     'Khoa Khí tượng Thủy văn và Hải dương học, Trường ĐH Khoa học Tự nhiên – ĐHQGHN.\n' +
-    'Hạn đăng ký: [dd/mm/2027]. Mọi thắc mắc xin liên hệ datpt@hus.edu.vn.');
+    'Hạn đăng ký: 25/01/2027. Mọi thắc mắc xin liên hệ datpt@hus.edu.vn.');
   form.setConfirmationMessage('Cảm ơn bạn đã đăng ký. Ban tổ chức sẽ liên hệ qua email trong thời gian sớm nhất.');
   form.setAllowResponseEdits(true);
 
