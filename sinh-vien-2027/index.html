@@ -65,6 +65,7 @@ button{font:700 15px/1.3 Montserrat,Arial,sans-serif;cursor:pointer;border-radiu
 .tep:focus-within{outline:3px solid #60C0F0;outline-offset:2px}
 .tep small{font-weight:500;font-size:13px;line-height:18px;opacity:.95;overflow-wrap:anywhere}
 .dan{min-height:104px;max-height:160px;overflow:auto;padding:12px 14px;border:1.5px dashed #7FB2DD;border-radius:12px;background:#fff;font-size:15px;line-height:22px}
+.dan p+p,.dan div+div,.dan li{margin-top:6px}.dan li{margin-left:18px}
 .dan:empty::before,.soan:empty::before{content:attr(data-goiy);color:#70819A;font-weight:500;pointer-events:none}
 .ket{margin-top:14px;padding:14px 16px;border-radius:12px;background:#fff;font-size:15px;line-height:22px}
 .ket ul{padding-left:20px;margin-top:6px}.ket li+li{margin-top:4px}
@@ -176,7 +177,7 @@ details[open]>summary::before{transform:rotate(45deg)}
         <p class="nho">Phông chữ, cỡ chữ và căn lề trang tự chỉnh theo mẫu.</p>
         <div class="hai">
           <label class="tep"><span id="tenTep">Chọn file Word</span><small id="chuTep">file .docx</small><input type="file" id="tep" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="Chọn file Word"></label>
-          <div class="dan" id="dan" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Dán toàn bộ bài" data-goiy="hoặc dán cả bài vào đây, gồm phần tiếng Việt và phần tiếng Anh"></div>
+          <div class="dan" id="dan" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Dán hoặc gõ bài tóm tắt" data-goiy="hoặc dán, gõ bài vào đây, gồm phần tiếng Việt và phần tiếng Anh"></div>
         </div>
         <div class="ket" id="ketQua" role="status" hidden></div>
       </div>
@@ -1378,7 +1379,7 @@ window.chayTrang = function (TRANG) {
 'use strict';
 var C = TRANG.cauHinh, KHO = 'hnkhsv' + C.nam;
 var $ = function (i) { return document.getElementById(i); };
-var khoa = TRANG.khoa && TRANG.hoSo ? TRANG.khoa : '', daCo = !!khoa, tep = null, truocKhiDien = null, daNopTT = false;
+var khoa = TRANG.khoa && TRANG.hoSo ? TRANG.khoa : '', daCo = !!khoa, tep = null, daNopTT = false;
 var SOAN = ['tenVi', 'tenEn', 'ttVi', 'ttEn'], NUT_GUI = $('gui');
 var CHUA_TEN = 'Chưa đặt tên', LV_NGANH = { ktkhh: 'kt', tnmtn: 'tv', hdh: 'hd' }, linhVucTay = false;   /* máy chủ cần tên và lĩnh vực: trang tự điền khi sinh viên bỏ trống */
 
@@ -1553,18 +1554,31 @@ var LOI_TEP = {
   'file-doc-cu': 'Đây là file Word đời cũ (.doc) hoặc file có đặt mật khẩu. Bạn mở trong Word, chọn Lưu thành (Save As), kiểu .docx rồi chọn lại.',
   'file-trong': 'File này không có chữ nào.'
 };
+/* Nội dung lấy từ file Word hoặc từ ô dán. goc: các ô trước khi điền; tuDien: thông tin người do trang tự điền. */
+var goc = null, nguonCu = '', tuDien = {}, henO = 0;
+function veGoc() {
+  if (!goc) return;
+  SOAN.forEach(function (k) { datSoan(k, goc[k]); });
+  sv = goc.cungNhom.map(function (x) { return Object.assign({}, x); }); gv = goc.gv.map(function (x) { return Object.assign({}, x); });
+  Object.keys(tuDien).forEach(function (k) { if ($(k).value === tuDien[k]) $(k).value = ''; });
+  tuDien = {};
+}
+function boDien() { veGoc(); goc = null; nguonCu = ''; veSV(); veGV(); hienPhan(); capNhatNgay(); $('ketQua').hidden = true; }
+function dien(k, v) { if (v && !$(k).value.trim()) { $(k).value = v; tuDien[k] = v; } }
+function xoaO() { clearTimeout(henO); henO = 0; $('dan').textContent = ''; }
 function dienNhanh(r, nguon) {
   var k = DD.phanLoai(r.doan), ghi = (r.ghiChu || []).concat(k.ghiChu), co = [], thieu = [];
-  truocKhiDien = { h: thu() };
+  if (nguon === 'dan' && nguonCu === 'dan') veGoc(); else { goc = thu(); tuDien = {}; }
+  nguonCu = nguon;
+  if (nguon === 'dan' && !k.ttVi && !k.ttEn) { k.ttVi = DD.gopDoan(r.doan).ma; k.tenVi = k.tenEn = ''; }   /* chữ ngắn, chưa rõ là phần nào: vẫn giữ, coi là tóm tắt */
   [['tenVi', 'tên tiếng Việt'], ['tenEn', 'tên tiếng Anh'], ['ttVi', 'tóm tắt tiếng Việt'], ['ttEn', 'tóm tắt tiếng Anh']].forEach(function (x) {
     if (k[x[0]]) { datSoan(x[0], k[x[0]]); co.push(x[1] + (x[0][1] === 't' ? ' (' + DD.demTu(k[x[0]]) + ' từ)' : '')); } else thieu.push(x[1]);
   });
   if (k.sv.length) {
     var a = k.sv[0], ten = $('ten').value, trung = !ten.trim() || DD.khongDauThuong(ten) === DD.khongDauThuong(a.ten), ds = k.sv.slice(1);
     if (trung) {
-      if (!ten.trim()) $('ten').value = a.ten;
-      if (!$('khoa').value && a.khoa) $('khoa').value = a.khoa;
-      if (!$('nganh').value && a.nganh) { $('nganh').value = a.nganh; $('nganhVi').value = a.nganhVi; $('nganhEn').value = a.nganhEn; }
+      dien('ten', a.ten); dien('khoa', a.khoa);
+      if (!$('nganh').value && a.nganh) { dien('nganh', a.nganh); dien('nganhVi', a.nganhVi); dien('nganhEn', a.nganhEn); }
     } else {
       ds = k.sv.filter(function (x) { return DD.khongDauThuong(x.ten) !== DD.khongDauThuong(ten); });
       ghi.push('Trong bài, sinh viên đứng đầu là ' + a.ten + ', khác với người đăng ký. Người đứng đầu nên là người đăng ký.');
@@ -1576,11 +1590,11 @@ function dienNhanh(r, nguon) {
   veSV(); veGV(); hienPhan(); capNhatNgay(); boSaiDaDien();
   var q = $('ketQua'); q.textContent = ''; q.hidden = false;
   if (co.length) q.appendChild(tao('div', {}, [tao('b', { chu: 'Đã nhận: ' }), co.join(', ') + '.']));
-  if (thieu.length) q.appendChild(tao('div', {}, [tao('b', { chu: 'Chưa thấy trong bài: ' }), thieu.join(', ') + '. Bạn vẫn gửi được và bổ sung sau.']));
+  if (thieu.length && DD.demTu(SOAN.map(laySoan).join(' ')) >= 60) q.appendChild(tao('div', {}, [tao('b', { chu: 'Chưa thấy trong bài: ' }), thieu.join(', ') + '. Bạn vẫn gửi được và bổ sung sau.']));
   if (ghi.length) q.appendChild(tao('ul', {}, ghi.map(function (x) { return tao('li', { chu: x }); })));
   q.appendChild(tao('button', { type: 'button', 'class': 'chu', chu: 'Hoàn tác, trả lại như trước', onclick: function () {
-    doVao(truocKhiDien.h); datRadio('coTT', 'co'); hienPhan(); capNhatNgay(); q.hidden = true;
-    if (nguon === 'tep') boTep();
+    boDien();
+    if (nguon === 'tep') boTep(); else xoaO();
   } }));
 }
 function boTep() { tep = null; $('tep').value = ''; $('tenTep').textContent = 'Chọn file Word'; $('chuTep').textContent = 'file .docx'; }
@@ -1598,20 +1612,48 @@ $('tep').addEventListener('change', function () {
     for (var i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
     tep = { ten: f.name, b64: btoa(s) };
     $('tenTep').textContent = f.name; $('chuTep').textContent = 'bấm để đổi file khác';
-    dienNhanh(r, 'tep');
+    xoaO(); dienNhanh(r, 'tep');
   };
   d.readAsArrayBuffer(f);
 });
+/* Ô dán: chữ ở lại trong ô, trang đọc cả ô mỗi khi dán hoặc ngừng gõ. Không đụng vào ô lúc đang gõ để bộ gõ tiếng Việt không bị ngắt. */
+function doanVaoO(d) {
+  var o = $('dan'), p = d.mem && o.lastElementChild;
+  if (p) p.appendChild(tao('br')); else { p = tao(d.list ? 'li' : 'p', { style: d.giua && 'text-align:center' }); o.appendChild(p); }
+  var g = d.dam ? p.appendChild(tao('b')) : p;
+  d.runs.forEach(function (r) {
+    r.t.split('\n').forEach(function (c, k) {
+      if (k) g.appendChild(tao('br'));
+      var n = document.createTextNode(c);
+      if (r.sub) n = tao('sub', {}, [n]);
+      if (r.sup) n = tao('sup', {}, [n]);
+      if (r.i) n = tao('i', {}, [n]);
+      g.appendChild(n);
+    });
+  });
+}
+function docO() {
+  clearTimeout(henO); henO = 0;
+  var n = $('dan');
+  if (n.textContent.trim()) { dienNhanh({ doan: DOC.tuNut(n) }, 'dan'); return; }
+  n.textContent = '';
+  if (nguonCu === 'dan') boDien();
+}
 $('dan').addEventListener('paste', function (e) {
   e.preventDefault();
-  var doan = DOC.tuKhayNho(e.clipboardData);
-  if (doan.length) dienNhanh({ doan: doan }, 'dan');
-  $('dan').textContent = '';
+  var doan = DOC.tuKhayNho(e.clipboardData), n = this, c = window.getSelection && getSelection(), trong;
+  if (!doan.length) return;
+  if (c && c.rangeCount && !c.isCollapsed && n.contains(c.anchorNode) && n.contains(c.focusNode)) c.getRangeAt(0).deleteContents();
+  var ca = DD.phanLoai(doan);
+  trong = !n.textContent.trim() || !!(ca.ttVi && ca.ttEn);   /* dán lại cả bài thì thay bài cũ, dán từng phần thì nối thêm */
+  if (trong) n.textContent = '';
+  doan.forEach(doanVaoO);
+  clearTimeout(henO); henO = 0;
+  dienNhanh({ doan: trong ? doan : DOC.tuNut(n) }, 'dan');
+  if (c) { var g = document.createRange(); g.selectNodeContents(n); g.collapse(false); c.removeAllRanges(); c.addRange(g); }
 });
-$('dan').addEventListener('input', function () { /* bàn phím điện thoại có thể chèn thẳng, không qua sự kiện dán */
-  var n = this; clearTimeout(n._h);
-  n._h = setTimeout(function () { if (DD.demTu(n.textContent) < 30) return; var d = DOC.tuNut(n); n.textContent = ''; dienNhanh({ doan: d }, 'dan'); }, 600);
-});
+$('dan').addEventListener('input', function () { clearTimeout(henO); henO = setTimeout(docO, 600); });
+$('dan').addEventListener('drop', function (e) { e.preventDefault(); });
 
 /* ---------- ô soạn thảo ---------- */
 SOAN.forEach(function (id) {
@@ -1626,7 +1668,7 @@ SOAN.forEach(function (id) {
     ev.preventDefault();
     var doan = DOC.tuKhayNho(ev.clipboardData);
     if (!doan.length) return;
-    if (dai && doan.length > 3) { var k = DD.phanLoai(doan); if (k.ttVi && k.ttEn) { dienNhanh({ doan: doan }, 'dan'); return; } }
+    if (dai && doan.length > 3) { var k = DD.phanLoai(doan); if (k.ttVi && k.ttEn) { dienNhanh({ doan: doan }, 'o'); return; } }
     var g = tao('div', {}, [nutChu(DD.gopDoan(doan).ma)]);
     if (!document.execCommand('insertHTML', false, g.innerHTML)) e.appendChild(nutChu(DD.gopDoan(doan).ma));
     capNhat();
@@ -1643,7 +1685,7 @@ function oConThieu(h) {
   if (!n.ten) sai.push('ten'); if (!n.mssv) sai.push('mssv'); if (!n.khoa) sai.push('khoa'); if (!n.nganh) sai.push('nganh');
   if (n.nganh === 'khac' && !n.nganhVi) sai.push('nganhVi');
   if (!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[a-z]{2,}$/.test(n.email)) sai.push('email');
-  if (h.hinhThuc === 'bao-cao') { if (!h.linhVuc && n.nganh) sai.push('linhVuc'); if (!h.tenVi && (h.ttVi || h.ttEn)) sai.push('tenVi'); }
+  if (h.hinhThuc === 'bao-cao') { if (!h.linhVuc && n.nganh) sai.push('linhVuc'); if (!h.tenVi && (h.ttVi || h.ttEn) && DD.kiemTraBai(DD.baiTuHoSo(h), C.maxTu).loi.length === 1) sai.push('tenVi'); }   /* tên: chỉ hỏi khi các phần khác đã đủ để vào kỷ yếu */
   return sai;
 }
 function kiemBatBuoc(h) {
@@ -1660,6 +1702,7 @@ function khoaMoi() { var b = new Uint8Array(16); crypto.getRandomValues(b); retu
 
 $('don').addEventListener('submit', function (e) {
   e.preventDefault();
+  if (henO) docO();
   var h = thu(), sai = kiemBatBuoc(h);
   if (sai.length) { var f = $(sai[0]); if ($('chiTiet').contains(f)) $('chiTiet').open = true; f.scrollIntoView({ block: 'center' }); f.focus({ preventScroll: true }); return; }
   if (!khoa) khoa = khoaMoi();
@@ -1670,7 +1713,7 @@ $('don').addEventListener('submit', function (e) {
   goi('guiHoSo', { khoa: khoa, hoSo: h, tep: h.hinhThuc === 'bao-cao' ? tep : null }).then(function (r) {
     n.disabled = false; n.textContent = chu;
     if (!r || !r.ok) { bao(r && r.loi || 'Chưa gửi được. Bạn thử lại sau ít phút.', 'xau'); $('tin').scrollIntoView({ block: 'center' }); return; }
-    daCo = true; tep = null; daNopTT = !!(h.ttVi || h.ttEn); xoaNhap(); hienPhan(); hienXong(r);
+    daCo = true; tep = null; daNopTT = !!(h.ttVi || h.ttEn); xoaNhap(); xoaO(); goc = null; nguonCu = ''; tuDien = {}; $('ketQua').hidden = true; $('chiTiet').open = daNopTT; hienPhan(); hienXong(r);
   }, function () {
     n.disabled = false; n.textContent = chu;
     bao('Chưa gửi được, có thể do mạng. Nội dung vẫn còn trên trang, bạn bấm gửi lại sau ít phút. Bấm lại không tạo ra hai hồ sơ.', 'xau'); $('tin').scrollIntoView({ block: 'center' });
