@@ -79,15 +79,10 @@ button{font:700 15px/1.3 Montserrat,Arial,sans-serif;cursor:pointer;border-radiu
 .dem{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:14px;font-weight:600;color:var(--mo)}
 .dem i{flex:1;height:6px;border-radius:3px;background:#DFE9F3;overflow:hidden}
 .dem i b{display:block;height:100%;width:0;background:var(--tot);border-radius:3px}
-.dem.qua{color:var(--cam)}.dem.qua i b{background:var(--cam)}
 .nguoi{margin-top:14px;padding:16px;border:1.5px solid #DCE7F2;border-radius:14px}
 .nguoi .luoi{margin-top:10px;gap:12px}
 .nguoi .dong{margin:0;align-items:center}
-.kt{list-style:none;margin-top:12px;display:grid;gap:8px}
-.kt li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;font-size:15px;line-height:22px}
-.kt li::before{content:"✓";display:grid;place-items:center;width:24px;height:24px;margin-top:-1px;border-radius:50%;background:#DDF3EC;color:var(--tot);font-weight:800;font-size:14px}
-.kt .loi::before{content:"!";background:#FFE4DA;color:var(--cam)}.kt .nhac::before{content:"?";background:#FFF1CF;color:var(--vang)}
-.kt button{display:block}
+.nhe{margin-top:8px;padding-left:20px;font-size:15px;line-height:23px}
 .to-giay{margin-top:14px;padding:26px 22px;border:1px solid #D5DEE8;background:#fff;box-shadow:0 6px 24px rgba(10,46,92,.1);color:#000;font:14.7px/1.17 "Times New Roman",Tinos,"Liberation Serif",serif;overflow-wrap:break-word}
 .to-giay .t{font-weight:700;font-size:15.3px;text-align:center;margin-top:12px}
 .to-giay .t:first-child{margin-top:0}
@@ -161,8 +156,7 @@ details[open]>summary::before{transform:rotate(45deg)}
         <div class="o o4" data-o="nganh"><label for="nganh">Ngành học</label><select id="nganh"></select><p class="bao">Bạn chọn ngành học.</p></div>
         <div class="o o3" data-o="nganhVi" id="oNganhVi" hidden><label for="nganhVi">Tên ngành tiếng Việt</label><input type="text" id="nganhVi" maxlength="100"><p class="bao">Bạn điền tên ngành.</p></div>
         <div class="o o3" id="oNganhEn" hidden><label for="nganhEn">Tên ngành tiếng Anh</label><input type="text" id="nganhEn" maxlength="100"></div>
-        <div class="o o3" data-o="email"><label for="email">Email</label><input type="email" id="email" autocomplete="email" maxlength="120" placeholder="mã sinh viên@hus.edu.vn"><p class="bao">Email chưa đúng. Link riêng của bạn sẽ được gửi về đây.</p></div>
-        <div class="o o3"><label for="sdt">Điện thoại hoặc Zalo <span class="kbb">(không bắt buộc)</span></label><input type="tel" id="sdt" autocomplete="tel" maxlength="20"></div>
+        <div class="o o3" data-o="email"><label for="email">Email</label><input type="email" id="email" autocomplete="email" maxlength="120" placeholder="mã sinh viên@hus.edu.vn"><input type="hidden" id="sdt"><p class="bao">Email chưa đúng. Link riêng của bạn sẽ được gửi về đây.</p></div>
       </div>
     </section>
 
@@ -177,8 +171,8 @@ details[open]>summary::before{transform:rotate(45deg)}
       </fieldset>
 
       <div class="nhanh" data-tt hidden>
-        <h3>Điền nhanh từ bài đã viết</h3>
-        <p class="nho">Không cần chỉnh phông, cỡ chữ hay căn lề. Trang tự tách nội dung vào các ô bên dưới và trình bày theo mẫu của Trường.</p>
+        <h3>Gửi bài tóm tắt của bạn</h3>
+        <p class="nho">Không cần chỉnh phông, cỡ chữ hay căn lề. Trang tự trình bày theo mẫu của Trường.</p>
         <div class="hai">
           <label class="tep"><span id="tenTep">Chọn file Word</span><small id="chuTep">file .docx</small><input type="file" id="tep" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="Chọn file Word"></label>
           <div class="dan" id="dan" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Dán toàn bộ bài" data-goiy="hoặc dán cả bài vào đây, gồm phần tiếng Việt và phần tiếng Anh"></div>
@@ -186,27 +180,32 @@ details[open]>summary::before{transform:rotate(45deg)}
         <div class="ket" id="ketQua" role="status" hidden></div>
       </div>
 
-      <div class="luoi">
-        <div class="o" data-o="linhVuc"><label for="linhVuc">Lĩnh vực</label><select id="linhVuc"></select><p class="bao">Bạn chọn lĩnh vực của báo cáo.</p></div>
-        <div class="o" data-o="tenVi">
-          <div class="dong"><span class="nhan" id="nTenVi">Tên báo cáo <span class="kbb" data-chua>(dự kiến, sửa được sau)</span><span data-tt hidden>tiếng Việt</span></span></div>
-          <div class="soan" id="tenVi" lang="vi"></div><p class="bao">Bạn điền tên báo cáo, có thể là tên dự kiến.</p>
+      <div class="luoi" id="tenNgoai">
+        <div class="o" data-o="tenVi" id="oTenVi">
+          <div class="dong"><span class="nhan" id="nTenVi">Tên báo cáo <span class="kbb" data-chua>(nếu đã có, sửa được sau)</span><span data-tt hidden>tiếng Việt</span></span></div>
+          <div class="soan" id="tenVi" lang="vi"></div><p class="bao">Bạn điền tên báo cáo.</p>
         </div>
+      </div>
+
+      <details id="chiTiet">
+      <summary><span data-chua>Thêm sinh viên cùng nhóm, giáo viên hướng dẫn (không bắt buộc)</span><span data-tt hidden>Xem lại và sửa nội dung bài (không bắt buộc)</span></summary>
+      <div class="luoi" id="tenTrong">
         <div class="o" data-tt hidden>
           <div class="dong"><span class="nhan" id="nTenEn">Tên báo cáo tiếng Anh</span></div>
           <div class="soan" id="tenEn" lang="en"></div>
         </div>
+        <div class="o" data-o="linhVuc"><label for="linhVuc">Lĩnh vực</label><select id="linhVuc"></select><p class="bao">Bạn chọn lĩnh vực của báo cáo.</p></div>
       </div>
 
       <div style="margin-top:24px">
         <h3>Nhóm sinh viên thực hiện</h3>
-        <p class="nho">Tối đa 5 sinh viên. Người đăng ký đứng tên đầu và chịu trách nhiệm chính theo quy định của Trường.</p>
+        <p class="nho">Tối đa 5 sinh viên, người đăng ký đứng tên đầu.</p>
         <div id="dsSV"></div>
         <button type="button" class="chu" id="themSV">Thêm sinh viên cùng nhóm</button>
       </div>
 
       <div style="margin-top:14px">
-        <h3>Giáo viên hướng dẫn <span class="kbb" data-chua style="font-size:14px">(điền sau cũng được)</span></h3>
+        <h3>Giáo viên hướng dẫn</h3>
         <div id="dsGV"></div>
         <button type="button" class="chu" id="themGV">Thêm giáo viên hướng dẫn</button>
       </div>
@@ -224,16 +223,13 @@ details[open]>summary::before{transform:rotate(45deg)}
             <div class="dem" id="demEn"><span></span><i><b></b></i></div>
           </div>
         </div>
-        <div style="margin-top:22px">
-          <h3>Kiểm tra theo yêu cầu của Trường</h3>
-          <ul class="kt" id="kt"></ul>
-        </div>
         <details id="xem" open>
           <summary>Xem trước theo Mẫu 01 của Trường</summary>
           <div class="to-giay" id="giay"></div>
           <div class="hang"><button type="button" class="nut" id="taiWord">Tải file Word theo Mẫu 01</button></div>
         </details>
       </div>
+      </details>
     </section>
 
     <section class="gui">
@@ -1383,6 +1379,7 @@ var C = TRANG.cauHinh, KHO = 'hnkhsv' + C.nam;
 var $ = function (i) { return document.getElementById(i); };
 var khoa = TRANG.khoa && TRANG.hoSo ? TRANG.khoa : '', daCo = !!khoa, tep = null, truocKhiDien = null, daNopTT = false;
 var SOAN = ['tenVi', 'tenEn', 'ttVi', 'ttEn'], NUT_GUI = $('gui');
+var CHUA_TEN = 'Chưa đặt tên', LV_NGANH = { ktkhh: 'kt', tnmtn: 'tv', hdh: 'hd' }, linhVucTay = false;   /* máy chủ cần tên và lĩnh vực: trang tự điền khi sinh viên bỏ trống */
 
 /* ---------- gọi máy chủ ---------- */
 function goi(ten, dl) {
@@ -1490,10 +1487,11 @@ function thu() {
 function doVao(h) {
   datRadio('hinhThuc', h.hinhThuc);
   ['ten', 'mssv', 'khoa', 'nganh', 'nganhVi', 'nganhEn', 'email', 'sdt'].forEach(function (k) { $(k).value = h.nguoi[k] || ''; });
-  $('linhVuc').value = h.linhVuc || '';
+  $('linhVuc').value = h.linhVuc || ''; linhVucTay = !!h.linhVuc;
   sv = h.cungNhom.map(function (x) { return Object.assign({}, x); });
   gv = h.gv.map(function (x) { return Object.assign({}, x); });
-  SOAN.forEach(function (k) { datSoan(k, h[k]); });
+  SOAN.forEach(function (k) { datSoan(k, k === 'tenVi' && h[k] === CHUA_TEN ? '' : h[k]); });
+  $('chiTiet').open = !!(h.ttVi || h.ttEn);
   if (h.ttVi || h.ttEn || h.tenEn) datRadio('coTT', 'co');
   veSV(); veGV(); hienPhan();
 }
@@ -1505,6 +1503,9 @@ function hienPhan() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-tt]'), function (n) { n.hidden = !co; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-chua]'), function (n) { n.hidden = co; });
   $('oNganhVi').hidden = $('oNganhEn').hidden = !kh;
+  if (!linhVucTay && LV_NGANH[$('nganh').value]) $('linhVuc').value = LV_NGANH[$('nganh').value];
+  var cho = $(co ? 'tenTrong' : 'tenNgoai'); if ($('oTenVi').parentNode !== cho) cho.insertBefore($('oTenVi'), cho.firstChild);
+  $('tenNgoai').hidden = co;
   if (co && !gv.length) { gv = [gvMoi()]; veGV(); }
   if (!co && gv.length === 1 && !gv[0].ten && !gv[0].hocVi) { gv = []; veGV(); }
 }
@@ -1519,18 +1520,10 @@ function capNhatNgay() {
   if (co) {
     var bai = DD.baiTuHoSo(h), k = DD.kiemTraBai(bai, C.maxTu);
     [['demVi', k.tuVi], ['demEn', k.tuEn]].forEach(function (x) {
-      var d = $(x[0]); d.className = 'dem' + (x[1] > C.maxTu ? ' qua' : '');
-      d.firstElementChild.textContent = x[1] + ' / ' + C.maxTu + ' từ' + (x[1] > C.maxTu ? ', cần bớt ' + (x[1] - C.maxTu) : '');
+      var d = $(x[0]);
+      d.firstElementChild.textContent = x[1] + ' từ (Trường quy định tối đa ' + C.maxTu + ')';
       d.querySelector('b').style.width = Math.min(100, x[1] / C.maxTu * 100) + '%';
     });
-    var u = $('kt'); u.textContent = '';
-    k.loi.forEach(function (x) { u.appendChild(tao('li', { 'class': 'loi' }, [tao('span', { chu: x })])); });
-    k.nhac.forEach(function (x) {
-      var ten = /^Tên tiếng Việt/.test(x) ? 'tenVi' : /^Tên tiếng Anh/.test(x) ? 'tenEn' : '';
-      u.appendChild(tao('li', { 'class': 'nhac' }, [tao('span', {}, [x, ten && tao('button', { type: 'button', 'class': 'chu', chu: 'Đổi sang chữ thường', onclick: function () { datSoan(ten, DD.doiChuThuong(laySoan(ten))); $(ten).focus(); capNhat(); } }),
-        ten && tao('span', { 'class': 'nho', chu: 'Sau khi đổi, bạn viết hoa lại tên riêng và chữ viết tắt.' })])]));
-    });
-    if (!k.loi.length) u.appendChild(tao('li', {}, [tao('span', { chu: 'Đủ hai ngôn ngữ, đúng số từ, đủ thông tin sinh viên và giáo viên hướng dẫn.' })]));
     var g = $('giay'); g.textContent = '';
     [['vi', h.tenVi, bai.svVi, bai.gvVi, h.ttVi, 'Sinh viên', 'Giáo viên hướng dẫn', 'Tên báo cáo tiếng Việt', 'Nội dung tóm tắt tiếng Việt'],
      ['en', h.tenEn, bai.svEn, bai.gvEn, h.ttEn, 'Student(s)', 'Supervisor(s)', 'Tên báo cáo tiếng Anh', 'Nội dung tóm tắt tiếng Anh']].forEach(function (x) {
@@ -1540,7 +1533,7 @@ function capNhatNgay() {
       });
       g.appendChild(tao('div', { 'class': 'n', lang: x[0] }, [chuGiay(x[4], x[8])]));
     });
-    NUT_GUI.textContent = k.chua ? (daCo ? 'Lưu thay đổi' : 'Gửi đăng ký') : k.loi.length ? (daCo ? 'Lưu lại, còn ' : 'Gửi đăng ký, tóm tắt còn ') + k.loi.length + ' chỗ cần sửa' : (daCo ? 'Gửi tóm tắt' : 'Gửi đăng ký và tóm tắt');
+    NUT_GUI.textContent = daCo ? (k.chua || daNopTT ? 'Lưu thay đổi' : 'Gửi tóm tắt') : (k.chua ? 'Gửi đăng ký' : 'Gửi đăng ký và tóm tắt');
   } else NUT_GUI.textContent = daCo ? 'Lưu thay đổi' : 'Gửi đăng ký';
   luuNhap(h);
 }
@@ -1581,8 +1574,8 @@ function dienNhanh(r, nguon) {
   if (k.gv.length) { gv = k.gv.slice(0, DD.TOI_DA_GV); co.push(k.gv.length + ' giáo viên hướng dẫn'); } else thieu.push('giáo viên hướng dẫn');
   veSV(); veGV(); hienPhan(); capNhatNgay(); boSaiDaDien();
   var q = $('ketQua'); q.textContent = ''; q.hidden = false;
-  if (co.length) q.appendChild(tao('div', {}, [tao('b', { chu: 'Đã điền: ' }), co.join(', ') + '.']));
-  if (thieu.length) q.appendChild(tao('div', {}, [tao('b', { chu: 'Chưa tìm thấy: ' }), thieu.join(', ') + '. Bạn điền thêm ở các ô bên dưới.']));
+  if (co.length) q.appendChild(tao('div', {}, [tao('b', { chu: 'Đã nhận: ' }), co.join(', ') + '.']));
+  if (thieu.length) q.appendChild(tao('div', {}, [tao('b', { chu: 'Chưa thấy trong bài: ' }), thieu.join(', ') + '. Bạn vẫn gửi được và bổ sung sau.']));
   if (ghi.length) q.appendChild(tao('ul', {}, ghi.map(function (x) { return tao('li', { chu: x }); })));
   q.appendChild(tao('button', { type: 'button', 'class': 'chu', chu: 'Hoàn tác, trả lại như trước', onclick: function () {
     doVao(truocKhiDien.h); datRadio('coTT', 'co'); hienPhan(); capNhatNgay(); q.hidden = true;
@@ -1649,7 +1642,7 @@ function oConThieu(h) {
   if (!n.ten) sai.push('ten'); if (!n.mssv) sai.push('mssv'); if (!n.khoa) sai.push('khoa'); if (!n.nganh) sai.push('nganh');
   if (n.nganh === 'khac' && !n.nganhVi) sai.push('nganhVi');
   if (!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[a-z]{2,}$/.test(n.email)) sai.push('email');
-  if (h.hinhThuc === 'bao-cao') { if (!h.linhVuc) sai.push('linhVuc'); if (!h.tenVi) sai.push('tenVi'); }
+  if (h.hinhThuc === 'bao-cao') { if (!h.linhVuc && n.nganh) sai.push('linhVuc'); if (!h.tenVi && (h.ttVi || h.ttEn)) sai.push('tenVi'); }
   return sai;
 }
 function kiemBatBuoc(h) {
@@ -1667,9 +1660,10 @@ function khoaMoi() { var b = new Uint8Array(16); crypto.getRandomValues(b); retu
 $('don').addEventListener('submit', function (e) {
   e.preventDefault();
   var h = thu(), sai = kiemBatBuoc(h);
-  if (sai.length) { var f = $(sai[0]); f.scrollIntoView({ block: 'center' }); f.focus({ preventScroll: true }); return; }
+  if (sai.length) { var f = $(sai[0]); if ($('chiTiet').contains(f)) $('chiTiet').open = true; f.scrollIntoView({ block: 'center' }); f.focus({ preventScroll: true }); return; }
   if (!khoa) khoa = khoaMoi();
   if (!daCo) luuNhap(h);
+  if (h.hinhThuc === 'bao-cao' && !h.tenVi) h.tenVi = CHUA_TEN;
   var n = NUT_GUI, chu = n.textContent; n.disabled = true; n.textContent = 'Đang gửi, bạn đừng đóng trang';
   $('tin').hidden = true;
   goi('guiHoSo', { khoa: khoa, hoSo: h, tep: h.hinhThuc === 'bao-cao' ? tep : null }).then(function (r) {
@@ -1689,7 +1683,7 @@ function hienXong(r) {
   $('xLink').textContent = r.link || ''; $('xLink').hidden = $('chep').hidden = !r.link;
   var k = $('xKt'); k.textContent = '';
   if (r.tinhTrang === 'Đủ') k.appendChild(tao('p', {}, [tao('b', { chu: 'Tóm tắt đã đủ yêu cầu' }), ' và đã được trình bày theo Mẫu 01 của Trường. Bạn vẫn sửa được đến hết ngày ' + C.hanTomTat + '.']));
-  else if (r.tinhTrang === 'Cần sửa') { k.appendChild(tao('p', {}, [tao('b', { chu: 'Tóm tắt đã lưu nhưng chưa đạt.' }), ' Bạn sửa các chỗ sau, chậm nhất ngày ' + C.hanTomTat + ':'])); k.appendChild(tao('ul', { 'class': 'kt' }, r.loi.map(function (x) { return tao('li', { 'class': 'loi' }, [tao('span', { chu: x })]); }))); }
+  else if (r.tinhTrang === 'Cần sửa') { k.appendChild(tao('p', {}, [tao('b', { chu: 'Tóm tắt đã lưu.' }), ' Khi nào tiện, bạn mở link riêng để bổ sung, chậm nhất ngày ' + C.hanTomTat + ':'])); k.appendChild(tao('ul', { 'class': 'nhe' }, r.loi.map(function (x) { return tao('li', { chu: x }); }))); }
   else if (r.tinhTrang === 'Chưa có tóm tắt') k.appendChild(tao('p', {}, ['Bạn nhớ nộp tóm tắt chậm nhất ngày ', tao('b', { chu: C.hanTomTat }), '.']));
   $('don').hidden = true; $('quen').hidden = true; $('xong').hidden = false; $('xong').focus(); $('xong').scrollIntoView({ block: 'start' });
 }
@@ -1719,6 +1713,7 @@ $('thuLH').textContent = C.emailLienHe; $('thuLH').href = 'mailto:' + C.emailLie
 luaChon($('khoa'), KHOA_HOC, 'Chọn'); luaChon($('nganh'), DS_NGANH, 'Chọn ngành');
 luaChon($('linhVuc'), Object.keys(DD.LINH_VUC).map(function (k) { return [k, DD.LINH_VUC[k]]; }), 'Chọn lĩnh vực');
 $('don').addEventListener('input', function (e) { boSai(e.target); capNhat(); });
+$('linhVuc').addEventListener('change', function () { linhVucTay = !!this.value; });
 $('don').addEventListener('change', function (e) { boSai(e.target); hienPhan(); capNhat(); });
 $('themSV').addEventListener('click', function () { sv.push({ ten: '', khoa: $('khoa').value, nganh: $('nganh').value, nganhVi: $('nganhVi').value, nganhEn: $('nganhEn').value }); veSV(); capNhat(); var i = $('dsSV').lastElementChild.querySelector('input'); if (i) i.focus(); });
 $('themGV').addEventListener('click', function () { gv.push(gvMoi()); veGV(); capNhat(); var i = $('dsGV').lastElementChild.querySelector('select'); if (i) i.focus(); });
