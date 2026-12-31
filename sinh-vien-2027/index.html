@@ -135,7 +135,7 @@ details[open]>summary::before{transform:rotate(45deg)}
   <div class="gioi">
     <h1>Hội nghị Khoa học Sinh&nbsp;viên năm&nbsp;<span data-c="nam">2027</span></h1>
     <p>Đăng ký tham gia và nộp báo cáo tóm tắt. Bạn chỉ cần đăng ký một lần, sau đó quay lại bằng link riêng để nộp hoặc sửa tóm tắt.</p>
-    <dl class="moc">
+    <dl class="moc" hidden>
       <div class="gap"><dt>Hạn đăng ký</dt><dd data-c="hanDangKy"></dd></div>
       <div><dt>Hạn nộp tóm tắt</dt><dd data-c="hanTomTat"></dd></div>
       <div><dt>Thời gian tổ chức</dt><dd data-c="toChuc"></dd></div>
@@ -260,7 +260,7 @@ details[open]>summary::before{transform:rotate(45deg)}
     </details>
   </section>
 
-  <footer class="chan"><b>Ban tổ chức</b><br><span data-c="nguoiLienHe"></span><br><a id="thuLH"></a></footer>
+  <footer class="chan" hidden><b>Ban tổ chức</b><br><span data-c="nguoiLienHe"></span><br><a id="thuLH"></a></footer>
 </div>
 
 <script>
@@ -1774,6 +1774,7 @@ capNhatNgay();
     noi('Đang mở trang đăng ký, bạn chờ vài giây.');
     window.goiMayChu('moTrang', khoa).then(function (d) {
       tin.hidden = true; $('don').hidden = false; $('quen').hidden = false;
+      document.querySelector('.moc').hidden = false; document.querySelector('.chan').hidden = false;
       window.chayTrang(d);
     }, function () {
       if (conThu) { setTimeout(function () { mo(false); }, 1500); return; }
