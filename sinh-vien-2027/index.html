@@ -1776,10 +1776,11 @@ capNhatNgay();
       tin.hidden = true; $('don').hidden = false; $('quen').hidden = false;
       document.querySelector('.moc').hidden = false; document.querySelector('.chan').hidden = false;
       window.chayTrang(d);
-    }, function () {
+    }, function (loi) {
       if (conThu) { setTimeout(function () { mo(false); }, 1500); return; }
       if (Date.now() < MO_TU) noi('Trang đăng ký mở từ ngày 02/01/2027. Bạn quay lại sau nhé. ');
       else noi('Chưa mở được trang đăng ký, có thể do mạng. ', 'xau');
+      if (location.hash === '#kiem-tra') tin.appendChild(document.createTextNode('[' + loi + '] '));   /* chỉ để Ban tổ chức dò lỗi */
       var n = document.createElement('button'); n.type = 'button'; n.className = 'chu'; n.textContent = 'Thử lại'; n.onclick = function () { mo(true); };
       tin.appendChild(n);
     });
